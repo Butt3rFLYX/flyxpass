@@ -1,7 +1,7 @@
 # flyxpass
 
 [![CI](https://github.com/Butt3rFLYX/flyxpass/actions/workflows/ci.yml/badge.svg)](https://github.com/Butt3rFLYX/flyxpass/actions/workflows/ci.yml)
-![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
@@ -51,7 +51,7 @@ python -m pip install .
 flyxpass
 ```
 
-Requires Python 3.10 or newer. There are no third-party dependencies.
+Requires Python 3.11 or newer. There are no third-party dependencies.
 
 ## Example
 
@@ -220,7 +220,7 @@ ruff check . && ruff format --check .
 FLYXPASS_LIVE_TESTS=1 python -m pytest -m live
 ```
 
-CI runs the tests on Python 3.10–3.14 (Linux) and on Windows and macOS.
+CI runs the tests on Python 3.11–3.14 (Linux) and on Windows and macOS.
 
 ## Requirements covered (German)
 

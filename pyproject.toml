@@ -9,7 +9,7 @@ description = "Rate password strength and check it against Have I Been Pwned wit
 readme = "README.md"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Butt3rFLYX" }]
 keywords = ["password", "security", "haveibeenpwned", "entropy", "k-anonymity", "cli"]
 classifiers = [
@@ -44,7 +44,7 @@ markers = ["live: queries the real Pwned Passwords API (needs FLYXPASS_LIVE_TEST
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
