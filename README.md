@@ -204,6 +204,7 @@ flyxpass/
 │   └── __main__.py    # enables `python -m flyxpass`
 ├── tests/             # pytest suite (network fully mocked)
 ├── .github/workflows/ci.yml
+├── SECURITY.md        # how to report a vulnerability
 └── pyproject.toml
 ```
 
