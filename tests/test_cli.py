@@ -173,3 +173,18 @@ def test_version(capsys):
         cli.main(["--version"])
     assert excinfo.value.code == 0
     assert capsys.readouterr().out.startswith("flyxpass ")
+
+
+@pytest.mark.parametrize("errors", ["strict", "surrogateescape"])
+def test_stdin_that_is_not_utf8_is_refused(capsys, monkeypatch, lookup, errors):
+    # Which error handler Python uses for stdin depends on the locale.
+    raw = io.BytesIO(b"gr\xfcn-secret\n")
+    monkeypatch.setattr(
+        cli.sys, "stdin", io.TextIOWrapper(raw, encoding="utf-8", errors=errors)
+    )
+    calls = lookup(0)
+    assert cli.main(["--stdin"]) == cli.EXIT_USAGE
+    out, err = assert_secret_not_shown(capsys, "secret")
+    assert out == ""
+    assert err == "flyxpass: the password is not valid UTF-8 text\n"
+    assert calls == []
