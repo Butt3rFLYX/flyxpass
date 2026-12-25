@@ -21,7 +21,7 @@ from flyxpass.strength import Rating, StrengthReport, assess
 
 EXIT_OK = 0  # checked, not found in breaches (or --offline)
 EXIT_PWNED = 1  # found in breaches
-EXIT_USAGE = 2  # bad arguments or empty input
+EXIT_USAGE = 2  # bad arguments, empty or unreadable input
 EXIT_CHECK_FAILED = 3  # breach lookup failed (network error, timeout, ...)
 EXIT_INTERRUPTED = 130  # Ctrl+C
 
@@ -159,8 +159,13 @@ def format_verdict(report: StrengthReport, count: int | None) -> str:
 def run(args: argparse.Namespace) -> int:
     try:
         password = read_password(args.stdin)
+        password.encode("utf-8")  # fails for undecodable bytes that Python let through
     except EOFError:
         print("\nflyxpass: no password given", file=sys.stderr)
+        return EXIT_USAGE
+    except UnicodeError:
+        # Print our own message: nothing that was typed may appear in it.
+        print("flyxpass: the password is not valid UTF-8 text", file=sys.stderr)
         return EXIT_USAGE
     if not password:
         print("flyxpass: the password is empty", file=sys.stderr)
