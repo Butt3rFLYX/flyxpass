@@ -105,7 +105,7 @@ flyxpass [--offline] [--stdin] [--timeout SECONDS] [--retries N] [-V]
 | ----- | ---------------------------------------------------------- |
 | `0`   | Not found in breaches (or `--offline`)                     |
 | `1`   | **Found** in known data breaches                           |
-| `2`   | Usage error or empty input                                 |
+| `2`   | Usage error, empty input or input that is not UTF-8 text   |
 | `3`   | Breach check failed (network error, timeout, ...)          |
 | `130` | Interrupted with Ctrl+C                                    |
 
