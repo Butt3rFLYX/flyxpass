@@ -160,6 +160,7 @@ def test_ctrl_c_during_lookup(capsys, prompt, lookup):
         ["--timeout", "0"],
         ["--timeout", "-1"],
         ["--timeout", "nan"],
+        ["--timeout", "1e20"],
         ["--retries", "-1"],
     ],
 )

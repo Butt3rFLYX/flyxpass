@@ -95,7 +95,7 @@ flyxpass [--offline] [--stdin] [--timeout SECONDS] [--retries N] [-V]
 | ------------------- | --------------------------------------------------------------- |
 | `--offline`         | Only rate the strength and skip the online breach check.        |
 | `--stdin`           | Read the password from standard input instead of prompting.     |
-| `--timeout SECONDS` | Network timeout per attempt (default `10`).                     |
+| `--timeout SECONDS` | Network timeout per attempt (default `10`, at most `3600`).     |
 | `--retries N`       | Extra attempts after a timeout or network error (default `2`).  |
 | `-V`, `--version`   | Print the version.                                              |
 

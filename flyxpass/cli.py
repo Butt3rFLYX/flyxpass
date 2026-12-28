@@ -25,6 +25,8 @@ EXIT_USAGE = 2  # bad arguments, empty or unreadable input
 EXIT_CHECK_FAILED = 3  # breach lookup failed (network error, timeout, ...)
 EXIT_INTERRUPTED = 130  # Ctrl+C
 
+MAX_TIMEOUT = 3600.0  # seconds; Python fails with an error for huge values
+
 PROMPT = "Password (input hidden): "
 
 ARGUMENT_REFUSED = (
@@ -42,13 +44,15 @@ ADVICE = {
 }
 
 
-def _positive_float(text: str) -> float:
+def _timeout(text: str) -> float:
     try:
         value = float(text)
     except ValueError:
         raise argparse.ArgumentTypeError(f"not a number: {text!r}") from None
     if not (value > 0 and math.isfinite(value)):
         raise argparse.ArgumentTypeError("must be a positive number")
+    if value > MAX_TIMEOUT:
+        raise argparse.ArgumentTypeError(f"must be {MAX_TIMEOUT:g} or less")
     return value
 
 
@@ -92,7 +96,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--timeout",
-        type=_positive_float,
+        type=_timeout,
         default=pwned.DEFAULT_TIMEOUT,
         metavar="SECONDS",
         help="network timeout per attempt (default: %(default)g)",
