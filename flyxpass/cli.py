@@ -15,6 +15,7 @@ import argparse
 import getpass
 import math
 import sys
+from typing import NoReturn
 
 from flyxpass import __version__, pwned
 from flyxpass.strength import Rating, StrengthReport, assess
@@ -44,11 +45,20 @@ ADVICE = {
 }
 
 
+class _Parser(argparse.ArgumentParser):
+    """Never repeats what was typed: it may be a password in the wrong place."""
+
+    def error(self, message: str) -> NoReturn:
+        if "explicit argument" in message:  # e.g. --stdin=VALUE, argparse shows VALUE
+            message = "an option that takes no value was given one (not shown)"
+        super().error(message)
+
+
 def _timeout(text: str) -> float:
     try:
         value = float(text)
     except ValueError:
-        raise argparse.ArgumentTypeError(f"not a number: {text!r}") from None
+        raise argparse.ArgumentTypeError("not a number") from None
     if not (value > 0 and math.isfinite(value)):
         raise argparse.ArgumentTypeError("must be a positive number")
     if value > MAX_TIMEOUT:
@@ -60,14 +70,14 @@ def _non_negative_int(text: str) -> int:
     try:
         value = int(text)
     except ValueError:
-        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}") from None
+        raise argparse.ArgumentTypeError("not a whole number") from None
     if value < 0:
         raise argparse.ArgumentTypeError("must be 0 or greater")
     return value
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="flyxpass",
         description=(
             "Rate a password's strength and check whether it appears in known "

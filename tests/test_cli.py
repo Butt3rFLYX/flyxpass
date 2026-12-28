@@ -61,6 +61,22 @@ def test_unknown_option_is_not_echoed(capsys):
     assert_secret_not_shown(capsys)
 
 
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--timeout", SECRET],
+        ["--retries", SECRET],
+        ["--stdin=" + SECRET],
+        ["--offline=" + SECRET],
+    ],
+)
+def test_option_value_is_not_echoed(capsys, argv):
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(argv)
+    assert excinfo.value.code == cli.EXIT_USAGE
+    assert_secret_not_shown(capsys)
+
+
 def test_offline_rates_strength_without_network(capsys, prompt, lookup):
     prompt(SECRET)
     calls = lookup(RuntimeError("must not be called"))
