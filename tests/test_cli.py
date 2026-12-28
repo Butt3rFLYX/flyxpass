@@ -120,7 +120,8 @@ def test_weak_password_advice(capsys, prompt, lookup):
 
 
 def test_stdin_mode_strips_only_the_line_break(capsys, monkeypatch, lookup):
-    monkeypatch.setattr(cli.sys, "stdin", io.StringIO("  two spaces  \r\nignored\n"))
+    raw = io.BytesIO(b"  two spaces  \r\nignored\n")
+    monkeypatch.setattr(cli.sys, "stdin", io.TextIOWrapper(raw, encoding="utf-8"))
     lookup(0)
     assert cli.main(["--stdin", "--offline"]) == cli.EXIT_OK
     out, _ = assert_secret_not_shown(capsys, "  two spaces  ")
@@ -188,3 +189,11 @@ def test_stdin_that_is_not_utf8_is_refused(capsys, monkeypatch, lookup, errors):
     assert out == ""
     assert err == "flyxpass: the password is not valid UTF-8 text\n"
     assert calls == []
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "cp1252"])
+@pytest.mark.parametrize("bom", [b"", b"\xef\xbb\xbf"])
+def test_stdin_is_read_as_utf8_whatever_the_system_uses(monkeypatch, encoding, bom):
+    raw = io.BytesIO(bom + "pässwörd€\n".encode())
+    monkeypatch.setattr(cli.sys, "stdin", io.TextIOWrapper(raw, encoding=encoding))
+    assert cli.read_password(from_stdin=True) == "pässwörd€"

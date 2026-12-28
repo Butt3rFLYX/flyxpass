@@ -115,6 +115,8 @@ flyxpass [--offline] [--stdin] [--timeout SECONDS] [--retries N] [-V]
 pass show email/work | flyxpass --stdin    # only the first line is read
 ```
 
+The input must be UTF-8 text, whatever the language settings of your system are.
+
 Don't write `echo 'my password' | flyxpass --stdin`: the `echo` line itself
 would be saved in your shell history. Use the interactive prompt instead.
 

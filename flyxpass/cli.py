@@ -113,11 +113,16 @@ def build_parser() -> argparse.ArgumentParser:
 def read_password(from_stdin: bool) -> str:
     """Read the password without echoing it.
 
-    With *from_stdin* the first line of standard input is used (only the line
-    break is stripped, other whitespace is part of the password).
+    With *from_stdin* the first line of standard input is used. It must be
+    UTF-8 text. Only the line break is stripped, other whitespace is part of
+    the password.
     """
     if from_stdin:
-        line = sys.stdin.readline()
+        # Always decode as UTF-8. Python would use the encoding of the system,
+        # which can turn "ä" into other characters: the breach check would then
+        # look up a different password. "utf-8-sig" also drops the invisible
+        # mark (BOM) that some Windows programs write at the start of a file.
+        line = sys.stdin.buffer.readline().decode("utf-8-sig")
         return line.removesuffix("\n").removesuffix("\r")
     return getpass.getpass(PROMPT)
 
