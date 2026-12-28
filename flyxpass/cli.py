@@ -126,6 +126,8 @@ def read_password(from_stdin: bool) -> str:
         # which can turn "ä" into other characters: the breach check would then
         # look up a different password. "utf-8-sig" also drops the invisible
         # mark (BOM) that some Windows programs write at the start of a file.
+        if sys.stdin is None:  # started with a closed standard input
+            raise EOFError
         line = sys.stdin.buffer.readline().decode("utf-8-sig")
         return line.removesuffix("\n").removesuffix("\r")
     return getpass.getpass(PROMPT)

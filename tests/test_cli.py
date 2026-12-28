@@ -141,6 +141,12 @@ def test_eof_at_prompt(capsys, prompt):
     assert cli.main([]) == cli.EXIT_USAGE
 
 
+def test_closed_stdin(capsys, monkeypatch):
+    monkeypatch.setattr(cli.sys, "stdin", None)
+    assert cli.main(["--stdin"]) == cli.EXIT_USAGE
+    assert "no password given" in capsys.readouterr().err
+
+
 def test_ctrl_c_at_prompt(capsys, prompt):
     prompt(KeyboardInterrupt())
     assert cli.main([]) == cli.EXIT_INTERRUPTED
