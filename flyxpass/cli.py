@@ -15,6 +15,7 @@ import argparse
 import getpass
 import math
 import sys
+from typing import NoReturn
 
 from flyxpass import __version__, pwned
 from flyxpass.strength import Rating, StrengthReport, assess
@@ -24,6 +25,8 @@ EXIT_PWNED = 1  # found in breaches
 EXIT_USAGE = 2  # bad arguments, empty or unreadable input
 EXIT_CHECK_FAILED = 3  # breach lookup failed (network error, timeout, ...)
 EXIT_INTERRUPTED = 130  # Ctrl+C
+
+MAX_TIMEOUT = 3600.0  # seconds; Python fails with an error for huge values
 
 PROMPT = "Password (input hidden): "
 
@@ -42,13 +45,24 @@ ADVICE = {
 }
 
 
-def _positive_float(text: str) -> float:
+class _Parser(argparse.ArgumentParser):
+    """Never repeats what was typed: it may be a password in the wrong place."""
+
+    def error(self, message: str) -> NoReturn:
+        if "explicit argument" in message:  # e.g. --stdin=VALUE, argparse shows VALUE
+            message = "an option that takes no value was given one (not shown)"
+        super().error(message)
+
+
+def _timeout(text: str) -> float:
     try:
         value = float(text)
     except ValueError:
-        raise argparse.ArgumentTypeError(f"not a number: {text!r}") from None
+        raise argparse.ArgumentTypeError("not a number") from None
     if not (value > 0 and math.isfinite(value)):
         raise argparse.ArgumentTypeError("must be a positive number")
+    if value > MAX_TIMEOUT:
+        raise argparse.ArgumentTypeError(f"must be {MAX_TIMEOUT:g} or less")
     return value
 
 
@@ -56,14 +70,14 @@ def _non_negative_int(text: str) -> int:
     try:
         value = int(text)
     except ValueError:
-        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}") from None
+        raise argparse.ArgumentTypeError("not a whole number") from None
     if value < 0:
         raise argparse.ArgumentTypeError("must be 0 or greater")
     return value
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="flyxpass",
         description=(
             "Rate a password's strength and check whether it appears in known "
@@ -92,7 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--timeout",
-        type=_positive_float,
+        type=_timeout,
         default=pwned.DEFAULT_TIMEOUT,
         metavar="SECONDS",
         help="network timeout per attempt (default: %(default)g)",
@@ -113,11 +127,18 @@ def build_parser() -> argparse.ArgumentParser:
 def read_password(from_stdin: bool) -> str:
     """Read the password without echoing it.
 
-    With *from_stdin* the first line of standard input is used (only the line
-    break is stripped, other whitespace is part of the password).
+    With *from_stdin* the first line of standard input is used. It must be
+    UTF-8 text. Only the line break is stripped, other whitespace is part of
+    the password.
     """
     if from_stdin:
-        line = sys.stdin.readline()
+        # Always decode as UTF-8. Python would use the encoding of the system,
+        # which can turn "ä" into other characters: the breach check would then
+        # look up a different password. "utf-8-sig" also drops the invisible
+        # mark (BOM) that some Windows programs write at the start of a file.
+        if sys.stdin is None:  # started with a closed standard input
+            raise EOFError
+        line = sys.stdin.buffer.readline().decode("utf-8-sig")
         return line.removesuffix("\n").removesuffix("\r")
     return getpass.getpass(PROMPT)
 
